@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechDesk Pro | Gestión de Tickets de Soporte Técnico</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Barra de Navegación Superior -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Logo y Título -->
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm flex items-center justify-center">
+                    <i data-lucide="life-buoy" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-none">TechDesk <span class="text-indigo-600">Pro</span></h1>
+                    <p class="text-xs text-slate-500 hidden sm:block mt-0.5">Portal de Soporte Técnico & Mesa de Ayuda</p>
+                </div>
+            </div>
+
+            <!-- Botones de Acción Principales -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openResetConfirm()" title="Restaurar datos de demostración" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Restaurar Demo</span>
+                </button>
+                <button onclick="openNewTicketModal()" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-xl shadow-sm shadow-indigo-200 transition-all cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Nuevo Ticket</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Panel de Métricas Rápidas (KPIs) -->
+        <section aria-label="Resumen de tickets" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Tickets -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500">Total de Tickets</p>
+                    <p id="kpi-total" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- Abiertos -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500">Abiertos</p>
+                    <p id="kpi-open" class="text-2xl sm:text-3xl font-bold text-blue-600 mt-1">0</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="inbox" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- En Progreso -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500">En Progreso</p>
+                    <p id="kpi-progress" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- Resueltos -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500">Resueltos</p>
+                    <p id="kpi-resolved" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barra de Búsqueda y Filtros -->
+        <section class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+            <div class="flex flex-col md:flex-row gap-3">
+                <!-- Buscador -->
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input type="text" id="search-input" placeholder="Buscar por ID (#TCK-1001), título o solicitante..." 
+                        class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                </div>
+
+                <!-- Filtros Select -->
+                <div class="grid grid-cols-2 sm:flex gap-3">
+                    <div class="relative">
+                        <select id="filter-status" aria-label="Filtrar por estado" class="w-full sm:w-44 px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-700 font-medium cursor-pointer">
+                            <option value="ALL">Estado: Todos</option>
+                            <option value="Abierto">Abierto</option>
+                            <option value="En progreso">En progreso</option>
+                            <option value="Resuelto">Resuelto</option>
+                        </select>
+                    </div>
+
+                    <div class="relative">
+                        <select id="filter-priority" aria-label="Filtrar por prioridad" class="w-full sm:w-44 px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-700 font-medium cursor-pointer">
+                            <option value="ALL">Prioridad: Todas</option>
+                            <option value="Baja">Baja</option>
+                            <option value="Media">Media</option>
+                            <option value="Alta">Alta</option>
+                            <option value="Crítica">Crítica</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lista / Tabla de Tickets -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-base font-semibold text-slate-900">Bandeja de Tickets</h2>
+                <span id="tickets-count-label" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">0 tickets</span>
+            </div>
+
+            <!-- Vista Tabla para Pantallas Medianas/Grandes -->
+            <div class="hidden md:block overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/80 border-b border-slate-200/80 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            <th class="py-3.5 px-5">ID</th>
+                            <th class="py-3.5 px-4">Asunto / Categoría</th>
+                            <th class="py-3.5 px-4">Solicitante</th>
+                            <th class="py-3.5 px-4">Prioridad</th>
+                            <th class="py-3.5 px-4">Estado</th>
+                            <th class="py-3.5 px-4">Técnico</th>
+                            <th class="py-3.5 px-4">Creado</th>
+                            <th class="py-3.5 px-5 text-right">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tickets-table-body" class="divide-y divide-slate-100 text-sm">
+                        <!-- Filas generadas dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Vista Tarjetas para Móviles -->
+            <div id="tickets-mobile-list" class="md:hidden divide-y divide-slate-100">
+                <!-- Tarjetas generadas dinámicamente -->
+            </div>
+
+            <!-- Estado Vacío -->
+            <div id="empty-state" class="hidden py-14 px-4 text-center">
+                <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="search-x" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-800">No se encontraron tickets</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Intenta ajustar los filtros de búsqueda o crea un nuevo ticket de soporte técnico.</p>
+                <button onclick="clearFilters()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors cursor-pointer">
+                    Limpiar filtros
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: CREAR NUEVO TICKET                                              -->
+    <!-- ===================================================================== -->
+    <div id="new-ticket-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs transition-opacity">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <!-- Cabecera del Modal -->
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="ticket-plus" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Crear Nuevo Ticket</h3>
+                </div>
+                <button onclick="closeNewTicketModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Formulario -->
+            <form id="new-ticket-form" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <div>
+                    <label for="ticket-title" class="block text-sm font-medium text-slate-700 mb-1">Título del problema <span class="text-rose-500">*</span></label>
+                    <input type="text" id="ticket-title" required placeholder="Ej. Sin acceso a correo corporativo en Outlook"
+                        class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="ticket-requester" class="block text-sm font-medium text-slate-700 mb-1">Solicitante / Usuario <span class="text-rose-500">*</span></label>
+                        <input type="text" id="ticket-requester" required placeholder="Ej. Mariana López"
+                            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label for="ticket-department" class="block text-sm font-medium text-slate-700 mb-1">Correo o Departamento</label>
+                        <input type="text" id="ticket-department" placeholder="Ej. Finanzas / mlopez@empresa.com"
+                            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="ticket-category" class="block text-sm font-medium text-slate-700 mb-1">Categoría</label>
+                        <select id="ticket-category" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            <option value="Hardware">Hardware</option>
+                            <option value="Software" selected>Software</option>
+                            <option value="Red / Conectividad">Red / Conectividad</option>
+                            <option value="Accesos / Cuentas">Accesos / Cuentas</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="ticket-priority" class="block text-sm font-medium text-slate-700 mb-1">Prioridad</label>
+                        <select id="ticket-priority" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            <option value="Baja">Baja</option>
+                            <option value="Media" selected>Media</option>
+                            <option value="Alta">Alta</option>
+                            <option value="Crítica">Crítica</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="ticket-description" class="block text-sm font-medium text-slate-700 mb-1">Descripción detallada del incidente</label>
+                    <textarea id="ticket-description" rows="4" placeholder="Describe qué ocurre, mensajes de error o pasos para reproducir el problema..."
+                        class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 resize-none"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeNewTicketModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-colors cursor-pointer">
+                        Registrar Ticket
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL LATERAL (DRAWER): DETALLE Y GESTIÓN DEL TICKET                  -->
+    <!-- ===================================================================== -->
+    <div id="ticket-drawer-backdrop" onclick="closeTicketDetail()" class="fixed inset-0 z-40 hidden bg-slate-900/40 backdrop-blur-xs transition-opacity"></div>
+    <aside id="ticket-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-xl bg-white shadow-2xl border-l border-slate-200 transform translate-x-full transition-transform duration-200 ease-out flex flex-col">
+        <!-- Cabecera del Drawer -->
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70 shrink-0">
+            <div class="flex items-center gap-2.5">
+                <span id="detail-id" class="px-2.5 py-1 text-xs font-bold tracking-wide text-indigo-700 bg-indigo-100 rounded-lg">#TCK-1001</span>
+                <span id="detail-category-badge" class="px-2.5 py-1 text-xs font-medium text-slate-600 bg-slate-200/70 rounded-lg">Software</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="openDeleteConfirm()" title="Eliminar ticket" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+                <button onclick="closeTicketDetail()" title="Cerrar panel" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Cuerpo Desplazable del Drawer -->
+        <div class="flex-1 overflow-y-auto p-6 space-y-6">
+            <!-- Título y Metadatos del Solicitante -->
+            <div>
+                <h2 id="detail-title" class="text-xl font-bold text-slate-900 leading-snug">Título del incidente</h2>
+                <div class="mt-3 flex flex-wrap items-center gap-y-2 gap-x-4 text-xs text-slate-500">
+                    <span class="inline-flex items-center gap-1.5">
+                        <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i>
+                        <strong id="detail-requester" class="font-medium text-slate-700">Usuario</strong>
+                    </span>
+                    <span id="detail-department-wrapper" class="inline-flex items-center gap-1.5">
+                        <i data-lucide="building-2" class="w-3.5 h-3.5 text-slate-400"></i>
+                        <span id="detail-department">Departamento</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+                        <span id="detail-date">Fecha</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Controles de Gestión (Estado, Prioridad, Técnico) -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label for="detail-status-select" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Estado</label>
+                    <select id="detail-status-select" onchange="updateTicketField('status', this.value)" class="w-full px-3 py-2 text-sm font-medium bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer">
+                        <option value="Abierto">Abierto</option>
+                        <option value="En progreso">En progreso</option>
+                        <option value="Resuelto">Resuelto</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="detail-priority-select" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Prioridad</label>
+                    <select id="detail-priority-select" onchange="updateTicketField('priority', this.value)" class="w-full px-3 py-2 text-sm font-medium bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer">
+                        <option value="Baja">Baja</option>
+                        <option value="Media">Media</option>
+                        <option value="Alta">Alta</option>
+                        <option value="Crítica">Crítica</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="detail-assignee-select" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Técnico Asignado</label>
+                    <select id="detail-assignee-select" onchange="updateTicketField('assignee', this.value)" class="w-full px-3 py-2 text-sm font-medium bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer">
+                        <option value="Sin asignar">Sin asignar</option>
+                        <option value="Carlos M.">Carlos M.</option>
+                        <option value="Laura G.">Laura G.</option>
+                        <option value="Andrés R.">Andrés R.</option>
+                        <option value="Sofía P.">Sofía P.</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Descripción del Incidente -->
+            <div>
+                <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Descripción del Incidente</h3>
+                <div id="detail-description" class="p-4 bg-white border border-slate-200 rounded-2xl text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                    Sin descripción adicional.
+                </div>
+            </div>
+
+            <!-- Historial de Comentarios y Seguimiento -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Actividad y Notas de Seguimiento</h3>
+                    <span id="detail-comments-count" class="text-xs text-slate-400">0 notas</span>
+                </div>
+
+                <div id="detail-comments-list" class="space-y-3">
+                    <!-- Comentarios renderizados dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Pie del Drawer: Agregar Nuevo Comentario -->
+        <div class="p-4 border-t border-slate-200 bg-slate-50 shrink-0">
+            <form id="add-comment-form" class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="comment-author" class="text-xs font-medium text-slate-600">Publicar nota como:</label>
+                    <select id="comment-author" class="text-xs font-medium bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-slate-700 focus:outline-none focus:border-indigo-500">
+                        <option value="Soporte Técnico">Soporte Técnico</option>
+                        <option value="Carlos M.">Carlos M.</option>
+                        <option value="Laura G.">Laura G.</option>
+                        <option value="Andrés R.">Andrés R.</option>
+                        <option value="Sofía P.">Sofía P.</option>
+                    </select>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="comment-text" required placeholder="Escribe una actualización, diagnóstico o respuesta..." 
+                        class="flex-1 px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    <button type="submit" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-xs transition-colors inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Enviar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO (SIN ALERT/CONFIRM NATIVO)        -->
+    <!-- ===================================================================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-6 space-y-4">
+            <div class="flex items-start gap-3.5">
+                <div id="confirm-icon-box" class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="confirm-title" class="text-base font-bold text-slate-900">Confirmar acción</h3>
+                    <p id="confirm-message" class="text-sm text-slate-500 mt-1">¿Estás seguro de continuar?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer">
+                    Cancelar
+                </button>
+                <button id="confirm-action-btn" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors cursor-pointer">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- NOTIFICACIÓN TOAST FLOTANTE                                           -->
+    <!-- ===================================================================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA DE LA APLICACIÓN                                               -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_KEY = 'techdesk_tickets_v1';
+        let tickets = [];
+        let activeTicketId = null;
+
+        // Datos iniciales realistas en español
+        const DEFAULT_TICKETS = [
+            {
+                id: 'TCK-1001',
+                title: 'Falla de conexión VPN al trabajar en remoto',
+                requester: 'Mariana Torres',
+                department: 'Contabilidad • mtorres@empresa.com',
+                category: 'Red / Conectividad',
+                priority: 'Alta',
+                status: 'En progreso',
+                assignee: 'Carlos M.',
+                createdAt: '20 Nov 2026, 09:15',
+                description: 'Al intentar conectar el cliente FortiClient desde casa arroja el error "Credential or SSL VPN configuration is wrong (-7200)". Ayer funcionaba con normalidad.',
+                comments: [
+                    {
+                        author: 'Carlos M.',
+                        text: 'Se verificó el certificado SSL del usuario y se restableció el token de doble factor. Pendiente prueba de conexión.',
+                        timestamp: '20 Nov 2026, 10:02'
+                    }
+                ]
+            },
+            {
+                id: 'TCK-1002',
+                title: 'Servidor de facturación electrónica no responde',
+                requester: 'Roberto Méndez',
+                department: 'Operaciones • rmendez@empresa.com',
+                category: 'Software',
+                priority: 'Crítica',
+                status: 'Abierto',
+                assignee: 'Laura G.',
+                createdAt: '20 Nov 2026, 11:30',
+                description: 'El módulo de emisión de facturas arroja Error 504 Gateway Timeout para todas las sucursales. URGENTE.',
+                comments: []
+            },
+            {
+                id: 'TCK-1003',
+                title: 'Solicitud de creación de cuenta y permisos ERP para nuevo ingreso',
+                requester: 'Camila Herrera',
+                department: 'Recursos Humanos',
+                category: 'Accesos / Cuentas',
+                priority: 'Media',
+                status: 'Abierto',
+                assignee: 'Sin asignar',
+                createdAt: '20 Nov 2026, 12:10',
+                description: 'Por favor crear usuario corporativo, buzón de correo y acceso de lectura al módulo de inventario para el analista Juan Pablo Díaz.',
+                comments: []
+            },
+            {
+                id: 'TCK-1004',
+                title: 'Monitor secundario parpadea y pierde señal HDMI',
+                requester: 'Diego Salazar',
+                department: 'Diseño Gráfico',
+                category: 'Hardware',
+                priority: 'Baja',
+                status: 'Resuelto',
+                assignee: 'Andrés R.',
+                createdAt: '19 Nov 2026, 15:40',
+                description: 'La pantalla auxiliar Dell de 24 pulgadas se apaga intermitentemente cada pocos minutos.',
+                comments: [
+                    {
+                        author: 'Andrés R.',
+                        text: 'Se reemplazó el cable HDMI defectuoso y se actualizaron los controladores gráficos. Equipo operativo.',
+                        timestamp: '19 Nov 2026, 16:45'
+                    }
+                ]
+            },
+            {
+                id: 'TCK-1005',
+                title: 'Impresora multifuncional de Piso 2 con atasco recurrente',
+                requester: 'Valeria Gómez',
+                department: 'Administración',
+                category: 'Hardware',
+                priority: 'Media',
+                status: 'En progreso',
+                assignee: 'Sofía P.',
+                createdAt: '20 Nov 2026, 08:45',
+                description: 'La impresora Ricoh muestra código SC-542 en pantalla y no permite imprimir contratos.',
+                comments: [
+                    {
+                        author: 'Sofía P.',
+                        text: 'Se realizó limpieza de rodillos y se escaló solicitud de repuesto de unidad fusora con proveedor.',
+                        timestamp: '20 Nov 2026, 09:50'
+                    }
+                ]
+            }
+        ];
+
+        // Inicialización al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTickets();
+            setupEventListeners();
+            renderAll();
+        });
+
+        function loadTickets() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    tickets = JSON.parse(stored);
+                } else {
+                    tickets = structuredClone(DEFAULT_TICKETS);
+                    saveTickets();
+                }
+            } catch (error) {
+                console.error('Error cargando localStorage:', error);
+                tickets = structuredClone(DEFAULT_TICKETS);
+            }
+        }
+
+        function saveTickets() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
+            } catch (error) {
+                console.error('Error guardando en localStorage:', error);
+            }
+        }
+
+        function setupEventListeners() {
+            document.getElementById('search-input').addEventListener('input', renderTicketsList);
+            document.getElementById('filter-status').addEventListener('change', renderTicketsList);
+            document.getElementById('filter-priority').addEventListener('change', renderTicketsList);
+
+            // Envío de nuevo ticket
+            document.getElementById('new-ticket-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                createNewTicket();
+            });
+
+            // Envío de nuevo comentario en detalle
+            document.getElementById('add-comment-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                addCommentToActiveTicket();
+            });
+
+            // Cerrar modales con tecla Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeNewTicketModal();
+                    closeTicketDetail();
+                    closeConfirmModal();
+                }
+            });
+        }
+
+        // Generar siguiente ID correlativo (#TCK-1006, etc.)
+        function generateNextId() {
+            if (tickets.length === 0) return 'TCK-1001';
+            const maxNum = tickets.reduce((max, t) => {
+                const num = parseInt(t.id.replace(/\D/g, ''), 10);
+                return !isNaN(num) && num > max ? num : max;
+            }, 1000);
+            return `TCK-${maxNum + 1}`;
+        }
+
+        function formatCurrentDateTime() {
+            const now = new Date();
+            const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = months[now.getMonth()];
+            const year = now.getFullYear();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            return `${day} ${month} ${year}, ${hours}:${mins}`;
+        }
+
+        function renderAll() {
+            updateKPIs();
+            renderTicketsList();
+            lucide.createIcons();
+        }
+
+        function updateKPIs() {
+            const total = tickets.length;
+            const open = tickets.filter(t => t.status === 'Abierto').length;
+            const progress = tickets.filter(t => t.status === 'En progreso').length;
+            const resolved = tickets.filter(t => t.status === 'Resuelto').length;
+
+            document.getElementById('kpi-total').textContent = total;
+            document.getElementById('kpi-open').textContent = open;
+            document.getElementById('kpi-progress').textContent = progress;
+            document.getElementById('kpi-resolved').textContent = resolved;
+        }
+
+        function getPriorityBadgeHTML(priority) {
+            const styles = {
+                'Baja': 'bg-slate-100 text-slate-700 border-slate-200',
+                'Media': 'bg-sky-50 text-sky-700 border-sky-200',
+                'Alta': 'bg-orange-50 text-orange-700 border-orange-200',
+                'Crítica': 'bg-rose-50 text-rose-700 border-rose-200 font-semibold'
+            };
+            const dotColors = {
+                'Baja': 'bg-slate-400',
+                'Media': 'bg-sky-500',
+                'Alta': 'bg-orange-500',
+                'Crítica': 'bg-rose-600 animate-pulse'
+            };
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border ${styles[priority] || styles['Media']}">
+                        <span class="w-1.5 h-1.5 rounded-full ${dotColors[priority] || 'bg-sky-500'}"></span>
+                        ${escapeHTML(priority)}
+                    </span>`;
+        }
+
+        function getStatusBadgeHTML(status) {
+            const styles = {
+                'Abierto': 'bg-blue-50 text-blue-700 border-blue-200',
+                'En progreso': 'bg-amber-50 text-amber-700 border-amber-200',
+                'Resuelto': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            };
+            return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${styles[status] || styles['Abierto']}">
+                        ${escapeHTML(status)}
+                    </span>`;
+        }
+
+        function renderTicketsList() {
+            const searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+            const statusFilter = document.getElementById('filter-status').value;
+            const priorityFilter = document.getElementById('filter-priority').value;
+
+            const filtered = tickets.filter(ticket => {
+                const matchesSearch = !searchQuery || 
+                    ticket.id.toLowerCase().includes(searchQuery) ||
+                    ticket.title.toLowerCase().includes(searchQuery) ||
+                    ticket.requester.toLowerCase().includes(searchQuery) ||
+                    ticket.category.toLowerCase().includes(searchQuery);
+                const matchesStatus = statusFilter === 'ALL' || ticket.status === statusFilter;
+                const matchesPriority = priorityFilter === 'ALL' || ticket.priority === priorityFilter;
+                return matchesSearch && matchesStatus && matchesPriority;
+            });
+
+            const tableBody = document.getElementById('tickets-table-body');
+            const mobileList = document.getElementById('tickets-mobile-list');
+            const emptyState = document.getElementById('empty-state');
+            const countLabel = document.getElementById('tickets-count-label');
+
+            countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'ticket' : 'tickets'}`;
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = '';
+                mobileList.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            // Renderizar filas de escritorio
+            tableBody.innerHTML = filtered.map(ticket => `
+                <tr onclick="openTicketDetail('${ticket.id}')" class="hover:bg-indigo-50/40 transition-colors cursor-pointer group">
+                    <td class="py-4 px-5 font-mono text-xs font-bold text-indigo-600 whitespace-nowrap">#${escapeHTML(ticket.id)}</td>
+                    <td class="py-4 px-4 max-w-xs">
+                        <p class="font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors truncate">${escapeHTML(ticket.title)}</p>
+                        <span class="text-xs text-slate-500">${escapeHTML(ticket.category)}</span>
+                    </td>
+                    <td class="py-4 px-4 whitespace-nowrap">
+                        <p class="font-medium text-slate-800">${escapeHTML(ticket.requester)}</p>
+                        ${ticket.department ? `<p class="text-xs text-slate-400 truncate max-w-[160px]">${escapeHTML(ticket.department)}</p>` : ''}
+                    </td>
+                    <td class="py-4 px-4 whitespace-nowrap">${getPriorityBadgeHTML(ticket.priority)}</td>
+                    <td class="py-4 px-4 whitespace-nowrap">${getStatusBadgeHTML(ticket.status)}</td>
+                    <td class="py-4 px-4 whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1.5 text-xs ${ticket.assignee === 'Sin asignar' ? 'text-slate-400 italic' : 'text-slate-700 font-medium'}">
+                            <i data-lucide="user-check" class="w-3.5 h-3.5 text-slate-400"></i>
+                            ${escapeHTML(ticket.assignee)}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-xs text-slate-500 whitespace-nowrap">${escapeHTML(ticket.createdAt)}</td>
+                    <td class="py-4 px-5 text-right whitespace-nowrap">
+                        <button class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 group-hover:bg-indigo-600 group-hover:text-white rounded-lg transition-colors">
+                            Gestionar
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Renderizar tarjetas móviles
+            mobileList.innerHTML = filtered.map(ticket => `
+                <div onclick="openTicketDetail('${ticket.id}')" class="p-4 hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-mono text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">#${escapeHTML(ticket.id)}</span>
+                        <div class="flex items-center gap-1.5">
+                            ${getPriorityBadgeHTML(ticket.priority)}
+                            ${getStatusBadgeHTML(ticket.status)}
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-slate-900 text-sm leading-snug">${escapeHTML(ticket.title)}</h3>
+                        <p class="text-xs text-slate-500 mt-1">${escapeHTML(ticket.requester)} • ${escapeHTML(ticket.category)}</p>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-400 pt-1 border-t border-slate-100">
+                        <span>Asignado: <strong class="font-medium text-slate-600">${escapeHTML(ticket.assignee)}</strong></span>
+                        <span>${escapeHTML(ticket.createdAt)}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function clearFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-status').value = 'ALL';
+            document.getElementById('filter-priority').value = 'ALL';
+            renderTicketsList();
+        }
+
+        // =====================================================================
+        // CREACIÓN DE NUEVO TICKET
+        // =====================================================================
+        function openNewTicketModal() {
+            document.getElementById('new-ticket-form').reset();
+            const modal = document.getElementById('new-ticket-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('ticket-title').focus(), 50);
+        }
+
+        function closeNewTicketModal() {
+            const modal = document.getElementById('new-ticket-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function createNewTicket() {
+            const title = document.getElementById('ticket-title').value.trim();
+            const requester = document.getElementById('ticket-requester').value.trim();
+            const department = document.getElementById('ticket-department').value.trim();
+            const category = document.getElementById('ticket-category').value;
+            const priority = document.getElementById('ticket-priority').value;
+            const description = document.getElementById('ticket-description').value.trim();
+
+            if (!title || !requester) return;
+
+            const newTicket = {
+                id: generateNextId(),
+                title,
+                requester,
+                department,
+                category,
+                priority,
+                status: 'Abierto',
+                assignee: 'Sin asignar',
+                createdAt: formatCurrentDateTime(),
+                description: description || 'Sin descripción adicional proporcionada.',
+                comments: []
+            };
+
+            tickets.unshift(newTicket);
+            saveTickets();
+            closeNewTicketModal();
+            renderAll();
+            showToast(`Ticket #${newTicket.id} creado correctamente`, 'success');
+        }
+
+        // =====================================================================
+        // DETALLE Y EDICIÓN DE TICKET (PANEL LATERAL)
+        // =====================================================================
+        function openTicketDetail(id) {
+            const ticket = tickets.find(t => t.id === id);
+            if (!ticket) return;
+
+            activeTicketId = id;
+
+            document.getElementById('detail-id').textContent = `#${ticket.id}`;
+            document.getElementById('detail-category-badge').textContent = ticket.category;
+            document.getElementById('detail-title').textContent = ticket.title;
+            document.getElementById('detail-requester').textContent = ticket.requester;
+
+            const deptWrapper = document.getElementById('detail-department-wrapper');
+            if (ticket.department) {
+                document.getElementById('detail-department').textContent = ticket.department;
+                deptWrapper.classList.remove('hidden');
+            } else {
+                deptWrapper.classList.add('hidden');
+            }
+
+            document.getElementById('detail-date').textContent = ticket.createdAt;
+            document.getElementById('detail-status-select').value = ticket.status;
+            document.getElementById('detail-priority-select').value = ticket.priority;
+            document.getElementById('detail-assignee-select').value = ticket.assignee;
+            document.getElementById('detail-description').textContent = ticket.description;
+
+            renderTicketComments(ticket);
+
+            document.getElementById('ticket-drawer-backdrop').classList.remove('hidden');
+            document.getElementById('ticket-drawer').classList.remove('translate-x-full');
+            lucide.createIcons();
+        }
+
+        function closeTicketDetail() {
+            activeTicketId = null;
+            document.getElementById('ticket-drawer-backdrop').classList.add('hidden');
+            document.getElementById('ticket-drawer').classList.add('translate-x-full');
+        }
+
+        function updateTicketField(field, value) {
+            if (!activeTicketId) return;
+            const ticket = tickets.find(t => t.id === activeTicketId);
+            if (!ticket) return;
+
+            const oldValue = ticket[field];
+            if (oldValue === value) return;
+
+            ticket[field] = value;
+
+            const fieldLabels = {
+                status: 'Estado cambiado a',
+                priority: 'Prioridad cambiada a',
+                assignee: 'Asignado a'
+            };
+
+            // Registrar cambio automático en la bitácora del ticket
+            ticket.comments.push({
+                author: 'Sistema',
+                text: `${fieldLabels[field]} "${value}"`,
+                timestamp: formatCurrentDateTime(),
+                isSystem: true
+            });
+
+            saveTickets();
+            renderAll();
+            renderTicketComments(ticket);
+            showToast('Ticket actualizado', 'info');
+        }
+
+        function renderTicketComments(ticket) {
+            const list = document.getElementById('detail-comments-list');
+            const countLabel = document.getElementById('detail-comments-count');
+            const comments = ticket.comments || [];
+
+            countLabel.textContent = `${comments.length} ${comments.length === 1 ? 'registro' : 'registros'}`;
+
+            if (comments.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-6 px-4 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
+                        <p class="text-xs text-slate-400">Aún no hay notas ni respuestas de seguimiento en este ticket.</p>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = comments.map(c => {
+                if (c.isSystem) {
+                    return `
+                        <div class="flex items-center gap-2 text-xs text-slate-500 px-3 py-1.5 bg-slate-100/80 rounded-xl">
+                            <i data-lucide="history" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                            <span class="flex-1">${escapeHTML(c.text)}</span>
+                            <span class="text-[11px] text-slate-400 shrink-0">${escapeHTML(c.timestamp)}</span>
+                        </div>`;
+                }
+                return `
+                    <div class="p-3.5 bg-white border border-slate-200 rounded-2xl shadow-2xs space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-indigo-700 flex items-center gap-1.5">
+                                <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 inline-flex items-center justify-center text-[10px] font-bold">
+                                    ${escapeHTML(c.author.charAt(0).toUpperCase())}
+                                </span>
+                                ${escapeHTML(c.author)}
+                            </span>
+                            <span class="text-[11px] text-slate-400">${escapeHTML(c.timestamp)}</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">${escapeHTML(c.text)}</p>
+                    </div>`;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function addCommentToActiveTicket() {
+            if (!activeTicketId) return;
+            const ticket = tickets.find(t => t.id === activeTicketId);
+            if (!ticket) return;
+
+            const author = document.getElementById('comment-author').value;
+            const input = document.getElementById('comment-text');
+            const text = input.value.trim();
+            if (!text) return;
+
+            ticket.comments.push({
+                author,
+                text,
+                timestamp: formatCurrentDateTime(),
+                isSystem: false
+            });
+
+            input.value = '';
+            saveTickets();
+            renderTicketComments(ticket);
+            showToast('Nota agregada al historial', 'success');
+        }
+
+        // =====================================================================
+        // ELIMINACIÓN Y RESTAURACIÓN CON MODAL DE CONFIRMACIÓN PERSONALIZADO
+        // =====================================================================
+        function openDeleteConfirm() {
+            if (!activeTicketId) return;
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = `Eliminar ticket #${activeTicketId}`;
+            document.getElementById('confirm-message').textContent = 'Esta acción eliminará permanentemente el ticket y todo su historial de seguimiento.';
+
+            const actionBtn = document.getElementById('confirm-action-btn');
+            actionBtn.textContent = 'Sí, eliminar';
+            actionBtn.className = 'px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors cursor-pointer';
+            actionBtn.onclick = () => {
+                tickets = tickets.filter(t => t.id !== activeTicketId);
+                saveTickets();
+                closeConfirmModal();
+                closeTicketDetail();
+                renderAll();
+                showToast('Ticket eliminado correctamente', 'info');
+            };
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openResetConfirm() {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = 'Restaurar datos de demostración';
+            document.getElementById('confirm-message').textContent = 'Se reemplazarán los tickets actuales con los 5 casos de ejemplo iniciales.';
+
+            const actionBtn = document.getElementById('confirm-action-btn');
+            actionBtn.textContent = 'Restaurar';
+            actionBtn.className = 'px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors cursor-pointer';
+            actionBtn.onclick = () => {
+                tickets = structuredClone(DEFAULT_TICKETS);
+                saveTickets();
+                closeConfirmModal();
+                closeTicketDetail();
+                clearFilters();
+                renderAll();
+                showToast('Datos de demostración restaurados', 'success');
+            };
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // =====================================================================
+        // UTILIDADES (SEGURIDAD XSS Y NOTIFICACIONES TOAST)
+        // =====================================================================
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' 
+                ? 'bg-slate-900 text-white border-slate-800' 
+                : 'bg-indigo-950 text-white border-indigo-900';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors}`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle' : 'info'}" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <span>${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+    </script>
+</body>
+</html>
